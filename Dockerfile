@@ -2,6 +2,9 @@
 FROM node:26 AS build
 WORKDIR /app
 
+# The node image ships yarn via corepack, but it is not on PATH until enabled
+RUN corepack enable
+
 ARG RESUME_GIST_ID=1d37721f321070f6018947bfc4a8e9a5
 
 RUN npm install -g resumed jsonresume-theme-kendall
