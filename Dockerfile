@@ -2,8 +2,9 @@
 FROM node:26 AS build
 WORKDIR /app
 
-# The node image ships yarn via corepack, but it is not on PATH until enabled
-RUN corepack enable
+# Yarn is not in the node:26 image (corepack was unbundled in Node 25+);
+# GitHub runners preinstall it, the Docker image needs it installed
+RUN npm install -g yarn
 
 ARG RESUME_GIST_ID=1d37721f321070f6018947bfc4a8e9a5
 
