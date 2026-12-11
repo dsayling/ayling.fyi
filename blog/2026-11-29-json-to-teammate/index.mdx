@@ -1,0 +1,1886 @@
+---
+slug: from-json-to-an-ai-teammate
+title: From JSON to an AI Teammate
+description: What an LLM API actually is, and everything we stack on top of it — one step at a time, in pictures.
+authors: [dsayling]
+tags: [software-development]
+---
+
+export const ink = {
+  WebkitPrintColorAdjust: "exact",
+  printColorAdjust: "exact",
+};
+
+export const mono = "var(--ifm-font-family-monospace)";
+
+export const panel = {
+  ...ink,
+  background: "linear-gradient(180deg, #ffffff 0%, #f5f7ff 100%)",
+  color: "#1e293b",
+  border: "1px solid #e0e7ff",
+  borderRadius: 18,
+  boxShadow: "0 1px 2px rgba(15,23,42,0.06), 0 10px 28px rgba(79,70,229,0.10)",
+  margin: "1.5rem 0",
+  padding: 16,
+};
+
+export const iconPaths = {
+  sparkle: (
+    <g>
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+      <path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" />
+    </g>
+  ),
+  chat: (
+    <g>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M8 9h8M8 12h5" />
+    </g>
+  ),
+  wrench: (
+    <g>
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    </g>
+  ),
+  folder: (
+    <g>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </g>
+  ),
+  terminal: (
+    <g>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M7 9l3 3-3 3M13 15h4" />
+    </g>
+  ),
+  monitor: (
+    <g>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </g>
+  ),
+  person: (
+    <g>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+    </g>
+  ),
+  book: (
+    <g>
+      <path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z" />
+      <path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z" />
+    </g>
+  ),
+  pencil: (
+    <g>
+      <path d="M4 20h4L19 9l-4-4L4 16z" />
+      <path d="M13 7l4 4" />
+    </g>
+  ),
+  search: (
+    <g>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
+    </g>
+  ),
+  globe: (
+    <g>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+    </g>
+  ),
+  calc: (
+    <g>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
+    </g>
+  ),
+  plug: (
+    <g>
+      <path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5" />
+    </g>
+  ),
+  bookmark: (
+    <g>
+      <path d="M6 3h12v18l-6-4-6 4z" />
+    </g>
+  ),
+  id: (
+    <g>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="12" r="2.5" />
+      <path d="M14 10h4M14 14h4" />
+    </g>
+  ),
+  link: (
+    <g>
+      <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />
+    </g>
+  ),
+  shield: (
+    <g>
+      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </g>
+  ),
+  clock: (
+    <g>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </g>
+  ),
+  eye: (
+    <g>
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </g>
+  ),
+  lock: (
+    <g>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </g>
+  ),
+  send: (
+    <g>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </g>
+  ),
+  left: (
+    <g>
+      <path d="M15 6l-6 6 6 6" />
+    </g>
+  ),
+  right: (
+    <g>
+      <path d="M9 6l6 6-6 6" />
+    </g>
+  ),
+  reload: (
+    <g>
+      <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" />
+    </g>
+  ),
+  file: (
+    <g>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v4h4M9 13h6M9 17h6" />
+    </g>
+  ),
+  table: (
+    <g>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="M4 10h16M4 15h16M10 4v16" />
+    </g>
+  ),
+  box: (
+    <g>
+      <path d="M3 7l9-4 9 4v10l-9 4-9-4z" />
+      <path d="M3 7l9 4 9-4M12 11v10" />
+    </g>
+  ),
+};
+
+export const Icon = ({
+  name,
+  size = 18,
+  color = "currentColor",
+  stroke = 2,
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth={stroke}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{ display: "block", flexShrink: 0 }}
+    aria-hidden="true"
+  >
+    {iconPaths[name]}
+  </svg>
+);
+
+export const Dots = ({ size = 10 }) => (
+  <span style={{ display: "inline-flex", gap: 6 }}>
+    {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+      <span
+        key={c}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: "50%",
+          background: c,
+          display: "inline-block",
+        }}
+      />
+    ))}
+  </span>
+);
+
+export const layers = [
+  "Model",
+  "History + context",
+  "Tools",
+  "Workspace + toolbox",
+  "Computer (no screen)",
+  "Computer (with screen)",
+  "Teammate",
+];
+
+export const layerIcons = [
+  "sparkle",
+  "chat",
+  "wrench",
+  "folder",
+  "terminal",
+  "monitor",
+  "person",
+];
+
+export const Stack = ({ active }) => (
+  <div style={{ ...panel, maxWidth: 460, padding: "14px 16px 18px" }}>
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "baseline",
+        marginBottom: 12,
+      }}
+    >
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 800,
+          letterSpacing: 1.5,
+          color: "#6366f1",
+        }}
+      >
+        THE STACK
+      </span>
+      <span style={{ fontSize: 12, color: "#64748b" }}>
+        layer {active + 1} of {layers.length}
+      </span>
+    </div>
+    <div style={{ display: "flex", flexDirection: "column-reverse", gap: 8 }}>
+      {layers.map((label, i) => {
+        const done = i < active;
+        const now = i === active;
+        return (
+          <div
+            key={label}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              height: now ? 42 : 34,
+              padding: "0 12px",
+              marginLeft: i * 6,
+              marginRight: i * 6,
+              borderRadius: 10,
+              fontSize: now ? 15 : 13.5,
+              fontWeight: now ? 700 : 500,
+              background: now
+                ? "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)"
+                : done
+                  ? "#ffffff"
+                  : "transparent",
+              color: now ? "#ffffff" : done ? "#3730a3" : "#a0aec0",
+              border: now
+                ? "1px solid #4f46e5"
+                : done
+                  ? "1px solid #c7d2fe"
+                  : "1px dashed #cbd5e1",
+              boxShadow: now
+                ? "0 4px 0 #4338ca, 0 12px 22px rgba(79,70,229,0.35)"
+                : done
+                  ? "0 3px 0 #c7d2fe"
+                  : "none",
+            }}
+          >
+            <span
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: 7,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: now
+                  ? "rgba(255,255,255,0.22)"
+                  : done
+                    ? "#eef2ff"
+                    : "transparent",
+              }}
+            >
+              <Icon name={layerIcons[i]} size={15} />
+            </span>
+            <span style={{ flex: 1 }}>{label}</span>
+            {now && (
+              <span
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  letterSpacing: 1,
+                  padding: "3px 8px",
+                  borderRadius: 999,
+                  background: "#ffffff",
+                  color: "#4f46e5",
+                }}
+              >
+                NEW
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
+export const HarnessRings = () => {
+  const cx = 260;
+  const cy = 262;
+  const fills = [
+    "#4f46e5",
+    "#6366f1",
+    "#818cf8",
+    "#a5b4fc",
+    "#c7d2fe",
+    "#e0e7ff",
+  ];
+  const inks = [
+    "#ffffff",
+    "#ffffff",
+    "#1e1b4b",
+    "#1e1b4b",
+    "#312e81",
+    "#312e81",
+  ];
+  const bands = layers.slice(1).map((label, i) => {
+    const r1 = 56 + i * 32;
+    const r2 = r1 + 32;
+    return {
+      label,
+      r1,
+      r2,
+      d: `M ${cx - r2} ${cy} A ${r2} ${r2} 0 0 1 ${cx + r2} ${cy} L ${cx + r1} ${cy} A ${r1} ${r1} 0 0 0 ${cx - r1} ${cy} Z`,
+    };
+  });
+  return (
+    <div style={{ ...panel, padding: "18px 12px 10px" }}>
+      <svg
+        viewBox="0 0 520 300"
+        width="100%"
+        role="img"
+        aria-label="The model in the middle, with six layers of harness wrapped around it"
+        style={{ display: "block", maxWidth: 560, margin: "0 auto" }}
+      >
+        <defs>
+          <radialGradient id="ringModel" cx="50%" cy="100%" r="100%">
+            <stop offset="0%" stopColor="#a78bfa" />
+            <stop offset="100%" stopColor="#4338ca" />
+          </radialGradient>
+        </defs>
+        {bands.map((b, i) => (
+          <g key={b.label}>
+            <path d={b.d} fill={fills[i]} stroke="#ffffff" strokeWidth="2" />
+            <text
+              x={cx}
+              y={cy - (b.r1 + b.r2) / 2 + 4}
+              textAnchor="middle"
+              fontSize="12.5"
+              fontWeight="600"
+              fill={inks[i]}
+            >
+              {b.label}
+            </text>
+          </g>
+        ))}
+        <path
+          d={`M ${cx - 56} ${cy} A 56 56 0 0 1 ${cx + 56} ${cy} Z`}
+          fill="url(#ringModel)"
+          stroke="#ffffff"
+          strokeWidth="2"
+        />
+        <text
+          x={cx}
+          y={cy - 22}
+          textAnchor="middle"
+          fontSize="15"
+          fontWeight="800"
+          fill="#ffffff"
+        >
+          Model
+        </text>
+        <text
+          x={cx}
+          y={cy - 7}
+          textAnchor="middle"
+          fontSize="11"
+          fill="#e0e7ff"
+        >
+          the horse
+        </text>
+        <line
+          x1="40"
+          y1={cy + 1}
+          x2="480"
+          y2={cy + 1}
+          stroke="#c7d2fe"
+          strokeWidth="2"
+        />
+        <text
+          x={cx}
+          y={cy + 28}
+          textAnchor="middle"
+          fontSize="12.5"
+          fill="#475569"
+        >
+          Everything outside the middle is harness.
+        </text>
+      </svg>
+    </div>
+  );
+};
+
+export const jsonColors = {
+  k: "#c4b5fd",
+  s: "#86efac",
+  n: "#fcd34d",
+  p: "#94a3b8",
+};
+
+export const jsonLines = (value, depth = 0, key = null, last = true) => {
+  const pad = "  ".repeat(depth);
+  const keyPart =
+    key === null
+      ? []
+      : [
+          ["k", JSON.stringify(key)],
+          ["p", ": "],
+        ];
+  const comma = last ? [] : [["p", ","]];
+  if (value !== null && typeof value === "object") {
+    const isArr = Array.isArray(value);
+    const entries = isArr ? value.map((v) => [null, v]) : Object.entries(value);
+    return [
+      [["p", pad], ...keyPart, ["p", isArr ? "[" : "{"]],
+      ...entries.flatMap(([k, v], i) =>
+        jsonLines(v, depth + 1, k, i === entries.length - 1),
+      ),
+      [["p", pad + (isArr ? "]" : "}")], ...comma],
+    ];
+  }
+  const t = typeof value === "string" ? "s" : "n";
+  return [[["p", pad], ...keyPart, [t, JSON.stringify(value)], ...comma]];
+};
+
+export const JsonCard = ({ label, tag, data, hl = [] }) => (
+  <div
+    style={{
+      ...ink,
+      background: "#0f172a",
+      color: "#e2e8f0",
+      borderRadius: 16,
+      overflow: "hidden",
+      border: "1px solid #1e293b",
+      boxShadow: "0 12px 30px rgba(15,23,42,0.28)",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "10px 14px",
+        background: "#131d36",
+        borderBottom: "1px solid #1e293b",
+        fontSize: 12.5,
+      }}
+    >
+      <Dots />
+      <span style={{ color: "#cbd5e1", fontWeight: 700 }}>{label}</span>
+      {tag && (
+        <span
+          style={{
+            marginLeft: "auto",
+            padding: "2px 9px",
+            borderRadius: 999,
+            background: "rgba(129,140,248,0.2)",
+            color: "#c7d2fe",
+            fontFamily: mono,
+            fontSize: 11,
+          }}
+        >
+          {tag}
+        </span>
+      )}
+    </div>
+    <div
+      style={{
+        padding: "12px 0",
+        fontFamily: mono,
+        fontSize: 13.5,
+        lineHeight: 1.75,
+        overflowX: "auto",
+      }}
+    >
+      {jsonLines(data).map((line, i) => {
+        const on = line.some(
+          ([t, s]) => t === "k" && hl.includes(s.slice(1, -1)),
+        );
+        return (
+          <div
+            key={i}
+            style={{
+              display: "flex",
+              whiteSpace: "pre",
+              paddingRight: 16,
+              background: on ? "rgba(129,140,248,0.16)" : "transparent",
+              borderLeft: on ? "3px solid #818cf8" : "3px solid transparent",
+            }}
+          >
+            <span
+              style={{
+                width: 34,
+                paddingRight: 12,
+                textAlign: "right",
+                color: "#475569",
+                flexShrink: 0,
+                userSelect: "none",
+              }}
+            >
+              {i + 1}
+            </span>
+            {line.map(([t, s], j) => (
+              <span key={j} style={{ color: jsonColors[t] }}>
+                {s}
+              </span>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
+export const JsonFlow = ({
+  from,
+  fromLabel,
+  fromTag,
+  via,
+  viaIcon = "sparkle",
+  to,
+  toLabel,
+  toTag,
+  hl,
+}) => (
+  <div style={{ maxWidth: 520, margin: "1.5rem 0" }}>
+    <JsonCard label={fromLabel} tag={fromTag} data={from} hl={hl} />
+    <div
+      style={{
+        ...ink,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        padding: "2px 0",
+      }}
+    >
+      <div style={{ width: 2, height: 14, background: "#a5b4fc" }} />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "7px 16px",
+          borderRadius: 999,
+          background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+          color: "#ffffff",
+          fontSize: 13.5,
+          fontWeight: 700,
+          boxShadow: "0 6px 16px rgba(99,102,241,0.35)",
+        }}
+      >
+        <Icon name={viaIcon} size={16} />
+        {via}
+      </div>
+      <div style={{ width: 2, height: 10, background: "#a5b4fc" }} />
+      <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true">
+        <path d="M0 0h14L7 9z" fill="#a5b4fc" />
+      </svg>
+    </div>
+    <JsonCard label={toLabel} tag={toTag} data={to} hl={hl} />
+  </div>
+);
+
+export const Avatar = ({ size = 30 }) => (
+  <span
+    style={{
+      width: size,
+      height: size,
+      borderRadius: "50%",
+      flexShrink: 0,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      background: "linear-gradient(135deg, #6366f1 0%, #a855f7 100%)",
+      color: "#ffffff",
+      boxShadow: "0 2px 6px rgba(99,102,241,0.35)",
+    }}
+  >
+    <Icon name="sparkle" size={size * 0.55} />
+  </span>
+);
+
+export const ChatApp = ({
+  title = "Assistant",
+  status = "online",
+  children,
+}) => (
+  <div
+    style={{
+      ...ink,
+      maxWidth: 440,
+      margin: "1.5rem 0",
+      borderRadius: 22,
+      overflow: "hidden",
+      border: "1px solid #e2e8f0",
+      background: "#f8fafc",
+      color: "#0f172a",
+      boxShadow:
+        "0 1px 2px rgba(15,23,42,0.06), 0 14px 34px rgba(79,70,229,0.14)",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "12px 16px",
+        background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
+        color: "#ffffff",
+      }}
+    >
+      <span
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: "50%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(255,255,255,0.2)",
+        }}
+      >
+        <Icon name="sparkle" size={20} />
+      </span>
+      <span style={{ flex: 1, lineHeight: 1.25 }}>
+        <span style={{ display: "block", fontWeight: 700, fontSize: 15 }}>
+          {title}
+        </span>
+        <span style={{ fontSize: 12, color: "#e0e7ff" }}>
+          <span
+            style={{
+              display: "inline-block",
+              width: 7,
+              height: 7,
+              borderRadius: "50%",
+              background: "#4ade80",
+              marginRight: 6,
+            }}
+          />
+          {status}
+        </span>
+      </span>
+      <span style={{ display: "flex", gap: 3 }}>
+        {[0, 1, 2].map((d) => (
+          <span
+            key={d}
+            style={{
+              width: 4,
+              height: 4,
+              borderRadius: "50%",
+              background: "#e0e7ff",
+            }}
+          />
+        ))}
+      </span>
+    </div>
+    <div
+      style={{
+        padding: "16px 14px 8px",
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+      }}
+    >
+      {children}
+    </div>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "10px 12px 12px",
+      }}
+    >
+      <span
+        style={{
+          flex: 1,
+          padding: "9px 14px",
+          borderRadius: 999,
+          background: "#ffffff",
+          border: "1px solid #e2e8f0",
+          color: "#94a3b8",
+          fontSize: 13.5,
+        }}
+      >
+        Message…
+      </span>
+      <span
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: "50%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+          color: "#ffffff",
+        }}
+      >
+        <Icon name="send" size={18} />
+      </span>
+    </div>
+  </div>
+);
+
+export const Msg = ({ from = "you", text, time, faded }) => {
+  const you = from === "you";
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-end",
+        gap: 8,
+        justifyContent: you ? "flex-end" : "flex-start",
+        opacity: faded ? 0.38 : 1,
+      }}
+    >
+      {!you && <Avatar size={28} />}
+      <div style={{ maxWidth: "78%", textAlign: you ? "right" : "left" }}>
+        <div
+          style={{
+            display: "inline-block",
+            textAlign: "left",
+            padding: "9px 14px",
+            fontSize: 14.5,
+            lineHeight: 1.4,
+            borderRadius: you ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
+            background: you
+              ? "linear-gradient(135deg, #6366f1 0%, #7c3aed 100%)"
+              : "#ffffff",
+            color: you ? "#ffffff" : "#0f172a",
+            border: you ? "1px solid #6366f1" : "1px solid #e2e8f0",
+            borderStyle: faded ? "dashed" : "solid",
+            boxShadow: "0 1px 2px rgba(15,23,42,0.06)",
+          }}
+        >
+          {text}
+        </div>
+        {time && (
+          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 3 }}>
+            {time}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export const Typing = () => (
+  <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
+    <Avatar size={28} />
+    <div
+      style={{
+        display: "flex",
+        gap: 5,
+        padding: "12px 14px",
+        borderRadius: "18px 18px 18px 4px",
+        background: "#ffffff",
+        border: "1px solid #e2e8f0",
+      }}
+    >
+      {["#c7d2fe", "#a5b4fc", "#818cf8"].map((c) => (
+        <span
+          key={c}
+          style={{ width: 8, height: 8, borderRadius: "50%", background: c }}
+        />
+      ))}
+    </div>
+  </div>
+);
+
+export const ChatNote = ({ text }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      padding: "8px 12px",
+      borderRadius: 12,
+      background: "#eef2ff",
+      color: "#3730a3",
+      fontSize: 13,
+      lineHeight: 1.4,
+    }}
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 20V5M6 11l6-6 6 6"
+        fill="none"
+        stroke="#4f46e5"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+    <span>{text}</span>
+  </div>
+);
+
+export const Divider = ({ text }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      color: "#94a3b8",
+      fontSize: 11.5,
+      fontWeight: 700,
+      letterSpacing: 1,
+      textTransform: "uppercase",
+    }}
+  >
+    <span style={{ flex: 1, borderTop: "1px dashed #cbd5e1" }} />
+    {text}
+    <span style={{ flex: 1, borderTop: "1px dashed #cbd5e1" }} />
+  </div>
+);
+
+export const ToolNote = ({ name, result }) => (
+  <div
+    style={{
+      alignSelf: "center",
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      padding: "8px 14px 8px 8px",
+      borderRadius: 14,
+      background: "#eef2ff",
+      border: "1px dashed #a5b4fc",
+      color: "#3730a3",
+      fontSize: 13,
+    }}
+  >
+    <span
+      style={{
+        width: 28,
+        height: 28,
+        borderRadius: 9,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#4f46e5",
+        color: "#ffffff",
+      }}
+    >
+      <Icon name="wrench" size={15} />
+    </span>
+    <span>
+      the harness ran <code style={{ fontSize: 12 }}>{name}</code> →{" "}
+      <strong>{result}</strong>
+    </span>
+  </div>
+);
+
+export const Battery = ({ pct, label }) => {
+  const filled = Math.round(pct / 10);
+  return (
+    <div style={{ ...panel, maxWidth: 480 }}>
+      <div
+        style={{
+          fontSize: 13.5,
+          color: "#334155",
+          marginBottom: 10,
+          fontWeight: 600,
+        }}
+      >
+        {label}
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", flex: 1 }}>
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              gap: 4,
+              padding: 5,
+              borderRadius: 12,
+              border: "3px solid #475569",
+              background: "#ffffff",
+            }}
+          >
+            {Array.from({ length: 10 }, (_, i) => (
+              <span
+                key={i}
+                style={{
+                  flex: 1,
+                  height: 30,
+                  borderRadius: 4,
+                  background:
+                    i >= filled
+                      ? "#e2e8f0"
+                      : i < 6
+                        ? "linear-gradient(180deg, #4ade80, #16a34a)"
+                        : i < 8
+                          ? "linear-gradient(180deg, #fcd34d, #f59e0b)"
+                          : "linear-gradient(180deg, #f87171, #dc2626)",
+                }}
+              />
+            ))}
+          </div>
+          <div
+            style={{
+              width: 7,
+              height: 18,
+              borderRadius: "0 4px 4px 0",
+              background: "#475569",
+            }}
+          />
+        </div>
+        <div style={{ textAlign: "right", lineHeight: 1.1 }}>
+          <div style={{ fontSize: 26, fontWeight: 800, color: "#dc2626" }}>
+            {pct}%
+          </div>
+          <div style={{ fontSize: 11.5, color: "#64748b" }}>almost full</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const ToolLoop = () => {
+  const cx = 240;
+  const cy = 150;
+  const pt = (deg) => {
+    const a = (deg * Math.PI) / 180;
+    return `${(cx + 160 * Math.cos(a)).toFixed(1)} ${(cy + 100 * Math.sin(a)).toFixed(1)}`;
+  };
+  const arcs = [
+    [-55, -25],
+    [25, 55],
+    [125, 155],
+    [205, 235],
+  ];
+  const nodes = [
+    ["Model asks", 240, 50, false],
+    ["Harness runs it", 400, 150, true],
+    ["Result goes back in", 240, 250, false],
+    ["Model answers", 80, 150, false],
+  ];
+  return (
+    <div style={{ ...panel, padding: "14px 10px" }}>
+      <svg
+        viewBox="0 0 480 300"
+        width="100%"
+        role="img"
+        aria-label="The tool loop: model asks, harness runs it, result goes back in, model answers, and around again"
+        style={{ display: "block", maxWidth: 520, margin: "0 auto" }}
+      >
+        <defs>
+          <marker
+            id="loopArrow"
+            viewBox="0 0 10 10"
+            refX="7"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0 0L10 5L0 10z" fill="#6366f1" />
+          </marker>
+          <linearGradient id="loopHot" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#6366f1" />
+            <stop offset="100%" stopColor="#8b5cf6" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx={cx}
+          cy={cy}
+          rx="160"
+          ry="100"
+          fill="none"
+          stroke="#e0e7ff"
+          strokeWidth="14"
+        />
+        {arcs.map(([a, b]) => (
+          <path
+            key={a}
+            d={`M ${pt(a)} A 160 100 0 0 1 ${pt(b)}`}
+            fill="none"
+            stroke="#6366f1"
+            strokeWidth="3"
+            strokeLinecap="round"
+            markerEnd="url(#loopArrow)"
+          />
+        ))}
+        <text
+          x={cx}
+          y={cy - 4}
+          textAnchor="middle"
+          fontSize="15"
+          fontWeight="800"
+          fill="#312e81"
+        >
+          the tool loop
+        </text>
+        <text
+          x={cx}
+          y={cy + 16}
+          textAnchor="middle"
+          fontSize="12"
+          fill="#64748b"
+        >
+          around again until the job is done
+        </text>
+        {nodes.map(([label, x, y, hot]) => (
+          <g key={label}>
+            <rect
+              x={x - 70}
+              y={y - 17}
+              width="140"
+              height="34"
+              rx="17"
+              fill={hot ? "url(#loopHot)" : "#ffffff"}
+              stroke={hot ? "#4f46e5" : "#c7d2fe"}
+              strokeWidth="1.5"
+            />
+            <text
+              x={x}
+              y={y + 5}
+              textAnchor="middle"
+              fontSize="13"
+              fontWeight={hot ? "800" : "600"}
+              fill={hot ? "#ffffff" : "#312e81"}
+            >
+              {label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+};
+
+export const FileTree = () => (
+  <div
+    style={{
+      ...panel,
+      padding: 0,
+      overflow: "hidden",
+      maxWidth: 500,
+      background: "#ffffff",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "10px 14px",
+        background: "#f1f5f9",
+        borderBottom: "1px solid #e2e8f0",
+      }}
+    >
+      <Dots />
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          fontFamily: mono,
+          fontSize: 13,
+          fontWeight: 700,
+          color: "#334155",
+        }}
+      >
+        <Icon name="folder" size={16} color="#6366f1" />
+        workspace/
+      </span>
+    </div>
+    {[
+      [
+        "file",
+        "notes.md",
+        "written in call 1, read again in call 12",
+        "#6366f1",
+      ],
+      ["table", "data.csv", "the numbers it is working from", "#8b5cf6"],
+      ["box", "build/", "finished work, saved for later", "#a855f7"],
+    ].map(([icon, name, note, c]) => (
+      <div
+        key={name}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          padding: "12px 14px",
+          borderTop: "1px solid #f1f5f9",
+        }}
+      >
+        <span
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 10,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#eef2ff",
+            color: c,
+          }}
+        >
+          <Icon name={icon} size={18} />
+        </span>
+        <span style={{ lineHeight: 1.3 }}>
+          <span
+            style={{
+              display: "block",
+              fontFamily: mono,
+              fontSize: 13.5,
+              fontWeight: 700,
+              color: "#0f172a",
+            }}
+          >
+            {name}
+          </span>
+          <span style={{ fontSize: 12.5, color: "#64748b" }}>{note}</span>
+        </span>
+      </div>
+    ))}
+  </div>
+);
+
+export const Toolbox = () => (
+  <div style={{ ...panel, maxWidth: 560 }}>
+    <div
+      style={{
+        fontSize: 11,
+        fontWeight: 800,
+        letterSpacing: 1.5,
+        color: "#6366f1",
+        marginBottom: 12,
+      }}
+    >
+      THE STANDARD TOOLBOX
+    </div>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+        gap: 10,
+      }}
+    >
+      {[
+        ["book", "Read a file"],
+        ["pencil", "Write a file"],
+        ["search", "Search"],
+        ["globe", "Fetch a page"],
+        ["calc", "Calculate"],
+        ["plug", "Call a service"],
+      ].map(([icon, label]) => (
+        <div
+          key={label}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "10px 12px",
+            borderRadius: 12,
+            background: "#ffffff",
+            border: "1px solid #e0e7ff",
+            boxShadow: "0 2px 0 #e0e7ff",
+            fontSize: 13.5,
+            fontWeight: 600,
+            color: "#1e293b",
+          }}
+        >
+          <span
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 9,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+              color: "#ffffff",
+            }}
+          >
+            <Icon name={icon} size={16} />
+          </span>
+          {label}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+export const Chain = () => (
+  <div style={{ ...panel, maxWidth: 560 }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
+        gap: 4,
+      }}
+    >
+      {[
+        ["search", "search"],
+        ["book", "read"],
+        ["pencil", "write a summary"],
+        ["folder", "save it"],
+      ].map(([icon, label], i) => (
+        <span
+          key={label}
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            flex: i < 3 ? 2 : 1,
+          }}
+        >
+          <span
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 6,
+              width: 72,
+              textAlign: "center",
+            }}
+          >
+            <span
+              style={{
+                width: 46,
+                height: 46,
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background:
+                  i === 3
+                    ? "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)"
+                    : "#ffffff",
+                color: i === 3 ? "#ffffff" : "#4f46e5",
+                border: "2px solid #a5b4fc",
+                boxShadow: "0 4px 12px rgba(99,102,241,0.18)",
+              }}
+            >
+              <Icon name={icon} size={20} />
+            </span>
+            <span style={{ fontSize: 12, color: "#334155", lineHeight: 1.25 }}>
+              {label}
+            </span>
+          </span>
+          {i < 3 && (
+            <svg
+              viewBox="0 0 40 12"
+              preserveAspectRatio="none"
+              style={{ flex: 1, height: 12, marginTop: 17, minWidth: 14 }}
+              aria-hidden="true"
+            >
+              <path
+                d="M0 6h34"
+                stroke="#a5b4fc"
+                strokeWidth="2"
+                strokeDasharray="4 3"
+              />
+              <path d="M32 1l7 5-7 5z" fill="#6366f1" />
+            </svg>
+          )}
+        </span>
+      ))}
+    </div>
+    <div
+      style={{
+        marginTop: 12,
+        paddingTop: 10,
+        borderTop: "1px solid #e0e7ff",
+        fontSize: 12.5,
+        color: "#475569",
+        textAlign: "center",
+      }}
+    >
+      The model plans the chain · the harness does each link
+    </div>
+  </div>
+);
+
+export const Terminal = () => (
+  <div
+    style={{
+      ...ink,
+      maxWidth: 520,
+      margin: "1.5rem 0",
+      borderRadius: 14,
+      overflow: "hidden",
+      background: "#0b1120",
+      border: "1px solid #1e293b",
+      boxShadow: "0 14px 34px rgba(15,23,42,0.35)",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        padding: "10px 14px",
+        background: "#1e293b",
+      }}
+    >
+      <Dots size={11} />
+      <span
+        style={{
+          flex: 1,
+          textAlign: "center",
+          fontSize: 12,
+          color: "#94a3b8",
+          marginRight: 45,
+        }}
+      >
+        computer — no screen, just commands
+      </span>
+    </div>
+    <div
+      style={{
+        padding: "14px 0",
+        fontFamily: mono,
+        fontSize: 13.5,
+        lineHeight: 1.6,
+      }}
+    >
+      {[
+        ["cmd", "run the tests"],
+        ["fail", "✗ 3 failing"],
+        ["dim", "# read the errors, fix the code"],
+        ["cmd", "run the tests again"],
+        ["pass", "✓ passing"],
+      ].map(([t, s], i) => (
+        <div
+          key={i}
+          style={{
+            padding: "3px 16px",
+            margin: t === "fail" || t === "pass" ? "4px 0" : 0,
+            borderLeft:
+              t === "fail"
+                ? "3px solid #ef4444"
+                : t === "pass"
+                  ? "3px solid #22c55e"
+                  : "3px solid transparent",
+            background:
+              t === "fail"
+                ? "rgba(239,68,68,0.14)"
+                : t === "pass"
+                  ? "rgba(34,197,94,0.14)"
+                  : "transparent",
+            color:
+              t === "fail"
+                ? "#fca5a5"
+                : t === "pass"
+                  ? "#86efac"
+                  : t === "dim"
+                    ? "#64748b"
+                    : "#e2e8f0",
+            fontWeight: t === "fail" || t === "pass" ? 700 : 400,
+          }}
+        >
+          {t === "cmd" && <span style={{ color: "#a78bfa" }}>$ </span>}
+          {s}
+        </div>
+      ))}
+      <div style={{ padding: "3px 16px", color: "#a78bfa" }}>
+        ${" "}
+        <span
+          style={{
+            display: "inline-block",
+            width: 8,
+            height: 15,
+            verticalAlign: "middle",
+            background: "#a78bfa",
+          }}
+        />
+      </div>
+    </div>
+  </div>
+);
+
+export const BrowserMock = () => (
+  <div
+    style={{
+      ...ink,
+      maxWidth: 520,
+      margin: "1.5rem 0",
+      borderRadius: 14,
+      overflow: "hidden",
+      border: "1px solid #cbd5e1",
+      background: "#ffffff",
+      color: "#0f172a",
+      boxShadow: "0 14px 34px rgba(15,23,42,0.18)",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "9px 12px",
+        background: "#e2e8f0",
+        color: "#64748b",
+      }}
+    >
+      <Dots size={10} />
+      <Icon name="left" size={16} />
+      <Icon name="right" size={16} />
+      <Icon name="reload" size={14} />
+      <span
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          padding: "5px 12px",
+          borderRadius: 999,
+          background: "#ffffff",
+          fontSize: 12.5,
+          color: "#334155",
+        }}
+      >
+        <Icon name="lock" size={12} color="#16a34a" />
+        shop.example.com/checkout
+      </span>
+    </div>
+    <div style={{ position: "relative", padding: 16 }}>
+      <span
+        style={{
+          position: "absolute",
+          top: 10,
+          right: 10,
+          display: "flex",
+          alignItems: "center",
+          gap: 5,
+          padding: "4px 10px",
+          borderRadius: 999,
+          background: "#1e1b4b",
+          color: "#e0e7ff",
+          fontSize: 11,
+          fontWeight: 600,
+        }}
+      >
+        <Icon name="eye" size={13} />
+        sent to the model as an image
+      </span>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          marginBottom: 14,
+        }}
+      >
+        <span
+          style={{
+            width: 22,
+            height: 22,
+            borderRadius: 6,
+            background: "linear-gradient(135deg, #6366f1 0%, #a855f7 100%)",
+          }}
+        />
+        <span style={{ fontWeight: 800, fontSize: 14 }}>Trailhead</span>
+      </div>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+        <svg
+          viewBox="0 0 160 110"
+          width="160"
+          height="110"
+          style={{ borderRadius: 10, flexShrink: 0 }}
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#c7d2fe" />
+              <stop offset="100%" stopColor="#eef2ff" />
+            </linearGradient>
+          </defs>
+          <rect width="160" height="110" fill="url(#skyGrad)" />
+          <circle cx="122" cy="30" r="12" fill="#fde68a" />
+          <path d="M0 110L48 48L78 80L108 38L160 110z" fill="#6366f1" />
+          <path d="M96 55L108 38L120 55L112 52L104 57z" fill="#ffffff" />
+          <path d="M0 110L30 76L64 110z" fill="#4338ca" />
+        </svg>
+        <div style={{ flex: 1, minWidth: 170, position: "relative" }}>
+          <div style={{ fontWeight: 800, fontSize: 16 }}>Trail Map Print</div>
+          <div style={{ color: "#f59e0b", fontSize: 13, margin: "2px 0" }}>
+            ★★★★★ <span style={{ color: "#64748b" }}>128 reviews</span>
+          </div>
+          <div style={{ fontSize: 22, fontWeight: 800, margin: "4px 0 2px" }}>
+            $24.00
+          </div>
+          <div style={{ fontSize: 12, color: "#16a34a", marginBottom: 10 }}>
+            In stock
+          </div>
+          <span style={{ position: "relative", display: "inline-block" }}>
+            <span
+              style={{
+                display: "inline-block",
+                padding: "9px 22px",
+                borderRadius: 10,
+                background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
+                color: "#ffffff",
+                fontSize: 14,
+                fontWeight: 700,
+                boxShadow: "0 4px 12px rgba(79,70,229,0.35)",
+              }}
+            >
+              Check out
+            </span>
+            {[44, 28].map((d) => (
+              <span
+                key={d}
+                style={{
+                  position: "absolute",
+                  left: 70 - d / 2,
+                  top: 26 - d / 2,
+                  width: d,
+                  height: d,
+                  borderRadius: "50%",
+                  border: "2px solid rgba(168,85,247,0.55)",
+                  background: "rgba(168,85,247,0.12)",
+                }}
+              />
+            ))}
+            <svg
+              width="18"
+              height="24"
+              viewBox="0 0 14 20"
+              style={{ position: "absolute", left: 69, top: 25 }}
+              aria-hidden="true"
+            >
+              <path
+                d="M1 1L1 16L5 12.5L8 19L10.5 18L7.5 11.5L13 11.5Z"
+                fill="#0f172a"
+                stroke="#ffffff"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+export const Cards = ({ items }) => (
+  <div
+    style={{
+      ...ink,
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+      gap: 12,
+      margin: "1.5rem 0",
+    }}
+  >
+    {items.map(([icon, title, body]) => (
+      <div
+        key={title}
+        style={{
+          padding: 16,
+          borderRadius: 16,
+          background: "linear-gradient(180deg, #ffffff 0%, #f5f7ff 100%)",
+          border: "1px solid #e0e7ff",
+          boxShadow: "0 3px 0 #e0e7ff, 0 10px 22px rgba(79,70,229,0.08)",
+          color: "#1e293b",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            marginBottom: 8,
+          }}
+        >
+          <span
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 10,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+              color: "#ffffff",
+            }}
+          >
+            <Icon name={icon} size={18} />
+          </span>
+          <span style={{ fontWeight: 800, fontSize: 15, color: "#1e1b4b" }}>
+            {title}
+          </span>
+        </div>
+        <div style={{ fontSize: 13.5, lineHeight: 1.5, color: "#475569" }}>
+          {body}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+<ChatApp title="Model" status="an LLM API">
+  <Msg from="you" text="hello" time="9:41 AM" />
+  <Msg from="model" text="hi" time="9:41 AM" />
+</ChatApp>
+
+That's the whole thing, at the bottom. Everything that feels like "AI" is software stacked on top of that one exchange.
+
+At the bottom is a surprisingly simple API. At the top is something that feels like a teammate. Everything in between is just software — usually called the _harness_.
+
+Think of it like this: the model is the horse. The harness is everything strapped around it so it can actually pull the wagon.
+
+<HarnessRings />
+
+Here's the whole stack, built up from nothing — one new idea per step, in pictures. The little stack at the end of each step shows where we are.
+
+<!--truncate-->
+
+## 1. Start with JSON
+
+JSON is just a tidy text format computers pass back and forth. And an LLM API, stripped down, is one swap:
+
+<JsonFlow
+  fromLabel="You send"
+  fromTag="request"
+  from={{ messages: [{ role: "user", content: "hello" }] }}
+  via="the model"
+  toLabel="You get back"
+  toTag="response"
+  to={{ role: "assistant", content: "hi" }}
+  hl={["content"]}
+/>
+
+That's it. No window, no memory, no personality. A message in, a message out.
+
+<Stack active={0} />
+
+## 2. Hello → Hi, and then it forgets
+
+Use that swap once, and the call ends. The model forgets it ever happened.
+
+<ChatApp title="Model" status="one call at a time">
+  <Msg from="you" text="hello" time="9:41 AM" />
+  <Msg from="model" text="hi" time="9:41 AM" />
+  <Divider text="call ended · nothing kept" />
+  <Msg from="you" text="…and now it has no idea this chat happened" faded />
+</ChatApp>
+
+This matters because a lot of confusion comes from thinking the model remembers, plans, or sits there waiting. It doesn't. Between calls, there's nothing running. Each call starts fresh with only what you send it.
+
+## 3. Add history and context — then a chat window
+
+The window isn't the starting point. History is. The window is just the pretty way to show it.
+
+So how does a chatbot remember what you said two minutes ago? It doesn't. The harness saves the conversation and re-sends _all of it_ on every new call:
+
+<ChatApp title="Assistant" status="online">
+  <Msg from="you" text="my name is Drew" time="9:41 AM" />
+  <Msg from="model" text="hi Drew" time="9:41 AM" />
+  <Msg from="you" text="what's my name?" time="9:43 AM" />
+  <Typing />
+  <ChatNote text="Every message above gets sent again with the next one. All of it. Every time." />
+</ChatApp>
+
+Here's what that third call actually sends:
+
+<div style={{ maxWidth: 520, margin: "1.5rem 0" }}>
+  <JsonCard
+    label="Call #3"
+    tag="request"
+    data={{
+      messages: [
+        { role: "user", content: "my name is Drew" },
+        { role: "assistant", content: "hi Drew" },
+        { role: "user", content: "what's my name?" },
+      ],
+    }}
+    hl={["content"]}
+  />
+</div>
+
+The model isn't remembering. It's re-reading the transcript every time, very fast.
+
+The chat window is not the model. The chat window is the harness keeping receipts, and showing them to you.
+
+That one trick — history and context, plus a set of standing instructions at the top that sets the role and the rules — gets you the basic chatbot.
+
+There's a limit, though. The transcript can only get so long before it doesn't fit in one call:
+
+<Battery pct={92} label="A long chat, filling up the space one call has" />
+
+Past that, the harness has to trim it or summarize it — which is why long chats seem to "forget," and why the last step in this post needs real memory.
+
+<Stack active={1} />
+
+## 4. Add tools
+
+So far the model can only produce words. Words can't check the weather, do math reliably, or look anything up.
+
+Give it tools. A tool is just a job the model is allowed to _ask_ the harness to do:
+
+<ChatApp title="Assistant" status="online · 1 tool">
+  <Msg from="you" text="What's the weather in Denver?" time="7:02 AM" />
+  <Msg from="model" text="Let me check that…" />
+  <ToolNote name="get_weather" result="41°F, clear" />
+  <Msg from="model" text="It's 41 and clear in Denver." time="7:02 AM" />
+</ChatApp>
+
+Under the hood, the ask and the answer are just more JSON:
+
+<JsonFlow
+  fromLabel="The model asks"
+  fromTag="tool_call"
+  from={{ tool_call: { name: "get_weather", input: { city: "Denver" } } }}
+  via="the harness runs it"
+  viaIcon="wrench"
+  toLabel="The result goes back in"
+  toTag="tool_result"
+  to={{ tool_result: { temp_f: 41, sky: "clear" } }}
+  hl={["name", "temp_f", "sky"]}
+/>
+
+Notice who did the work: the harness ran the job. The model just chose it and read the result. That loop is the engine for almost everything that follows:
+
+<ToolLoop />
+
+<Stack active={2} />
+
+## 5. Add a workspace and a toolbox
+
+Real work needs a place to put things, and more than one tool.
+
+First, the workspace — a folder where things live between calls:
+
+<FileTree />
+
+The model still forgets everything between calls. The workspace doesn't.
+
+Then, the toolbox. Instead of building every tool from scratch, the harness ships with a standard set:
+
+<Toolbox />
+
+Same loop as step 4, just tools that can be chained: search → read → write a summary → save it in the workspace. The model plans the chain; the harness does each link. Loop that on its own until the job's done, and you have an agent.
+
+<Chain />
+
+Worth pausing here: this is the first layer where you could stop and make a teammate. Stripped down, a teammate is just three things on top of an agent: a soul — a name, a role, a consistent way of working; memory that lasts between calls; and context that runs compressed and curtailed, the distilled stuff instead of the whole raw transcript re-read every time. Bolt those on here and it's a teammate. A narrower one — no code, no buttons — but a teammate. The layers above don't create it. They widen what it can do.
+
+<Stack active={3} />
+
+## 6. Add a computer with no GUI
+
+Now give it a whole computer. Not a metaphorical one — an actual (virtual) machine, with no screen and no mouse. Just a way to run things, see what happened, and try again:
+
+<Terminal />
+
+This is the step where it stops feeling like autocomplete. A system that can run its own work and see the real result can debug, build, and check — not just guess.
+
+…sort of.
+
+The catch: the model still decides what "done" means. A computer lets it check its work, but only against checks someone wrote. Give it a clear finish line and real tests it has to pass, or you've just handed a fast guesser a keyboard.
+
+<Stack active={4} />
+
+## 7. Add a computer with a GUI
+
+Some software has no commands and no API. It only has buttons.
+
+So give the harness a browser. It "sees" the page because a picture of the page is sent into the call as an image, and it acts by clicking and typing:
+
+<BrowserMock />
+
+**See the page → decide → click or type → see the new page → decide again…**
+
+Now it can use the same websites you do: sign in, fill a form, compare prices on the actual checkout page, get past the page that only loads after a click.
+
+Same model from step 1. Same message in, message out. It just now has eyes and hands in a real browser.
+
+<Stack active={5} />
+
+## 8. Add everything that makes it a teammate
+
+We're still missing what makes something feel like a _teammate_ instead of a tool you poke:
+
+<Cards
+  items={[
+    [
+      "bookmark",
+      "Memory",
+      "Durable notes across weeks: your preferences, your people, your decisions, what already got done.",
+    ],
+    [
+      "id",
+      "Identity",
+      "A name, a role, a consistent way of working — so each session isn't a stranger.",
+    ],
+    [
+      "link",
+      "Connected accounts",
+      "Your calendar, email, files, and home. It should touch them only for the task at hand.",
+    ],
+    [
+      "shield",
+      "Permissions",
+      "What it may do on its own, and what it has to ask about first. Someone has to decide this.",
+    ],
+    [
+      "clock",
+      "A schedule",
+      "Work that runs when you're not there: morning checks, watches, reminders that fire on time.",
+    ],
+    [
+      "eye",
+      "Proactivity, with limits",
+      "Noticing something changed and bringing it to you — without spamming you about everything it noticed.",
+    ],
+  ]}
+/>
+
+But strip it down and the teammate itself is just three of these: the soul, the memory, and context that runs compressed and curtailed — summarized and trimmed to what matters, instead of the raw transcript growing until it doesn't fit. The rest of the cards widen what the teammate can reach; they aren't what makes it one. And the three don't have to wait for the top of the stack — bolt them onto the agent back in step 5 and it's already a teammate, just a narrower one.
+
+None of that is the model. All of it is harness.
+
+<Stack active={6} />
+
+## The point
+
+When someone says "the model can't do X," it's worth asking which layer they mean.
+
+Often the model is fine. The harness is missing a tool, a workspace, a browser, or memory.
+
+Sometimes it really is the model. Ask which layer before you blame one.
+
+And when something feels magical, it's usually not a magical model. It's that very first swap — hello → hi — with every layer above it just software someone wrote.
