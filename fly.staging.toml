@@ -1,5 +1,5 @@
 app = "ayling-fyi-staging"
-primary_region = "den"
+primary_region = "dfw"
 
 [build]
   dockerfile = "Dockerfile"
