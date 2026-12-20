@@ -4,7 +4,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 
 const config: Config = {
   title: "Drew Ayling",
-  tagline: "DevOps Connoisseur | Python Enthusiast | System Architect",
+  tagline: "Staff Software Engineer | System Architect | Agentic Development",
   favicon: "img/favicon.ico",
 
   // Set the production url of your site here
