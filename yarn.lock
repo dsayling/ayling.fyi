@@ -3005,9 +3005,9 @@
     vfile "^6.0.0"
 
 "@mdx-js/react@^3.0.0":
-  version "3.1.1"
-  resolved "https://registry.yarnpkg.com/@mdx-js/react/-/react-3.1.1.tgz#24bda7fffceb2fe256f954482123cda1be5f5fef"
-  integrity sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw==
+  version "3.2.1"
+  resolved "https://registry.yarnpkg.com/@mdx-js/react/-/react-3.2.1.tgz#45c6088e3c44b21308306a018bb8d8cac7681a02"
+  integrity sha512-dwuwrsQ60Y4XkU/bRNvKw1hrByYrb25S/o3wY+r30p1MqbgdFQiedyuzfCmcwaS6/heuKV3lsCwAUeal3ZXb6w==
   dependencies:
     "@types/mdx" "^2.0.0"
 
